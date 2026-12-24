@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>350+ | شارك توقعك</title>
-    <!-- تحميل Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- تحميل خط Tajawal العربي العصري من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -66,67 +64,4 @@
             position: relative;
             overflow: hidden;
         }
-        .btn-shine::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-25deg);
-            transition: all 0.75s ease;
-        }
-        .btn-shine:hover::after {
-            left: 150%;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-royal selection:text-white">
-
-    <!-- خلفية زخرفية دائرية ناعمة -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-royal/10 blur-3xl"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-400/15 blur-3xl"></div>
-    </div>
-
-    <!-- البطاقة الرئيسية -->
-    <main class="w-full max-w-md bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,82,204,0.12)] border border-blue-100/80 overflow-hidden animate-card-enter relative">
-        
-        <!-- الشريط العلوي الجمالي -->
-        <div class="h-2.5 w-full bg-gradient-to-l from-royal via-blue-500 to-royalDark"></div>
-
-        <div class="p-7 sm:p-9">
-            
-            <!-- قسم شعار الرقم 350+ -->
-            <div class="flex flex-col items-center justify-center mb-7">
-                <div class="animate-float relative inline-flex items-center justify-center">
-                    <div class="absolute inset-0 bg-royal/10 rounded-full blur-xl scale-125"></div>
-                    <div dir="ltr" class="relative flex items-start font-black text-royal tracking-tighter select-none drop-shadow-sm">
-                        <span class="text-6xl sm:text-7xl leading-none">350</span>
-                        <span class="text-4xl sm:text-5xl text-blue-500 leading-none -mt-1 -mr-1">+</span>
-                    </div>
-                </div>
-                <div class="h-1 w-16 bg-gradient-to-r from-transparent via-royal/30 to-transparent rounded-full mt-3"></div>
-            </div>
-
-            <!-- واجهة النموذج -->
-            <div id="formContainer">
-                <form id="predictionForm" novalidate class="space-y-6">
-                    
-                    <!-- السؤال الوحيد -->
-                    <div class="text-center space-y-2">
-                        <h1 class="text-2xl sm:text-[26px] font-extrabold text-slate-800 leading-snug">
-                            الرقم 350 تتوقع على شنو!
-                        </h1>
-                    </div>
-
-                    <!-- حقل الإدخال النصي -->
-                    <div class="space-y-2">
-                        <label for="predictionInput" class="sr-only">توقعك</label>
-                        <textarea 
-                            id="predictionInput" 
-                            name="توقع_المشارك" 
-                            rows="3"
-                            required
-                            placeholder="اكتب توقعك هنا..."
+        .btn-shine
