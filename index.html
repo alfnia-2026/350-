@@ -35,9 +35,39 @@
       padding: 20px;
       background: linear-gradient(135deg, #F0F5FF 0%, #FFFFFF 50%, #E6F0FF 100%);
       color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* دوائر خلفية متحركة بنعومة */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 8s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-1 {
+      width: 280px;
+      height: 280px;
+      background: rgba(0, 82, 204, 0.12);
+      top: -80px;
+      right: -80px;
+    }
+
+    .bg-orb-2 {
+      width: 300px;
+      height: 300px;
+      background: rgba(96, 165, 250, 0.16);
+      bottom: -90px;
+      left: -90px;
+      animation-delay: -4s;
     }
 
     .card {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 440px;
       background: #FFFFFF;
@@ -45,12 +75,15 @@
       border: 1px solid rgba(219, 234, 254, 0.9);
       box-shadow: 0 20px 50px rgba(0, 82, 204, 0.12);
       overflow: hidden;
+      animation: cardSlide 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .top-bar {
       height: 10px;
       width: 100%;
-      background: linear-gradient(to left, var(--royal), #3B82F6, var(--royal-dark));
+      background: linear-gradient(90deg, var(--royal), #3B82F6, #60A5FA, var(--royal-dark), var(--royal));
+      background-size: 200% 100%;
+      animation: barFlow 5s linear infinite;
     }
 
     .card-body {
@@ -65,6 +98,11 @@
       margin-bottom: 26px;
     }
 
+    .logo-float {
+      position: relative;
+      animation: float 3.5s ease-in-out infinite;
+    }
+
     .logo-text {
       direction: ltr;
       display: flex;
@@ -73,6 +111,7 @@
       color: var(--royal);
       letter-spacing: -2px;
       line-height: 1;
+      user-select: none;
     }
 
     .logo-num {
@@ -84,13 +123,15 @@
       color: #3B82F6;
       margin-top: -2px;
       margin-left: 2px;
+      display: inline-block;
+      animation: pulsePlus 2.4s ease-in-out infinite;
     }
 
     .logo-divider {
       height: 4px;
       width: 64px;
       border-radius: 99px;
-      background: rgba(0, 82, 204, 0.25);
+      background: linear-gradient(to right, transparent, rgba(0, 82, 204, 0.35), transparent);
       margin-top: 12px;
     }
 
@@ -118,6 +159,7 @@
       border-radius: 16px;
       resize: none;
       outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     textarea:focus {
@@ -129,6 +171,7 @@
     textarea.invalid {
       border-color: #F87171;
       box-shadow: 0 0 0 4px #FEE2E2;
+      animation: shake 0.35s ease;
     }
 
     .meta-row {
@@ -171,16 +214,37 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
     }
 
     .btn-primary {
       background: var(--royal);
       color: #FFFFFF;
       box-shadow: 0 10px 25px rgba(0, 82, 204, 0.3);
+      position: relative;
+      overflow: hidden;
     }
 
     .btn-primary:hover {
       background: var(--royal-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(0, 82, 204, 0.38);
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-25deg);
+      animation: shine 4s ease-in-out infinite;
     }
 
     .btn-secondary {
@@ -191,6 +255,11 @@
       padding: 13px 20px;
     }
 
+    .btn-secondary:hover {
+      background: #F8FAFC;
+      border-color: var(--royal);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -198,6 +267,7 @@
     .success-box {
       text-align: center;
       padding: 8px 0;
+      animation: cardSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .success-icon {
@@ -213,6 +283,7 @@
       justify-content: center;
       font-size: 2.2rem;
       font-weight: 900;
+      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .success-box h2 {
@@ -225,16 +296,65 @@
       color: var(--text-muted);
       margin-bottom: 22px;
     }
+
+    /* حركات الأنيميشن */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulsePlus {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    @keyframes cardSlide {
+      0% { transform: translateY(14px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes barFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes shine {
+      0%, 60% { left: -100%; }
+      100% { left: 150%; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(18px, -18px); }
+    }
   </style>
 </head>
 <body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
   <main class="card">
     <div class="top-bar"></div>
     <div class="card-body">
       <div class="logo-wrap">
-        <div class="logo-text">
-          <span class="logo-num">350</span>
-          <span class="logo-plus">+</span>
+        <div class="logo-float">
+          <div class="logo-text">
+            <span class="logo-num">350</span>
+            <span class="logo-plus">+</span>
+          </div>
         </div>
         <div class="logo-divider"></div>
       </div>
