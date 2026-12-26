@@ -383,7 +383,7 @@
         <h2>تم استلام توقعك بنجاح!</h2>
         <p>شكراً لمشاركتك معنا.</p>
         <button type="button" id="resetBtn" class="btn btn-secondary">
-          <span>تعديل أو إرسال مشاركة أخرى</span>
+          <span>نتلاقو اليوم الساعة 11</span>
         </button>
       </div>
     </div>
@@ -438,6 +438,7 @@
             replyto: TARGET_EMAIL,
             question: questionTitle.textContent.trim(),
             prediction: value,
+            followup: 'نتلاقو اليوم الساعة 11',
             sent_at: new Date().toLocaleString('ar-LY')
           })
         }).catch(function () {});
