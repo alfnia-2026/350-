@@ -259,7 +259,13 @@
       transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn:active {
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn:active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -271,7 +277,7 @@
       overflow: hidden;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--royal-dark);
       transform: translateY(-2px);
       box-shadow: 0 14px 28px rgba(0, 82, 204, 0.38);
@@ -366,14 +372,14 @@
             ></textarea>
             <div class="meta-row">
               <div id="errorMsg" class="error-msg">
-                <span>الرجاء كتابة توقعك أولاً قبل الإرسال.</span>
+                <span id="errorText">الرجاء كتابة توقعك أولاً قبل الإرسال.</span>
               </div>
               <span id="charCount" class="char-count">0 / 300</span>
             </div>
           </div>
 
           <button type="submit" id="submitBtn" class="btn btn-primary">
-            <span>إرسال التوقع</span>
+            <span id="submitLabel">إرسال التوقع</span>
           </button>
         </form>
       </div>
@@ -392,56 +398,88 @@
   <script>
     (function () {
       var WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
-      var TARGET_EMAIL = 'm.elbarghati@alfnia.com';
       var form = document.getElementById('predictionForm');
       var input = document.getElementById('predictionInput');
       var charCount = document.getElementById('charCount');
       var errorMsg = document.getElementById('errorMsg');
+      var errorText = document.getElementById('errorText');
+      var submitBtn = document.getElementById('submitBtn');
+      var submitLabel = document.getElementById('submitLabel');
       var formContainer = document.getElementById('formContainer');
       var successContainer = document.getElementById('successContainer');
       var resetBtn = document.getElementById('resetBtn');
       var questionTitle = document.getElementById('questionTitle');
 
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorMsg.classList.add('show');
+        input.classList.add('invalid');
+      }
+
+      function clearError() {
+        errorMsg.classList.remove('show');
+        input.classList.remove('invalid');
+      }
+
       input.addEventListener('input', function () {
         charCount.textContent = input.value.length + ' / ' + input.maxLength;
         if (input.value.trim().length > 0) {
-          errorMsg.classList.remove('show');
-          input.classList.remove('invalid');
+          clearError();
         }
       });
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var value = input.value.trim();
 
         if (!value) {
-          errorMsg.classList.add('show');
-          input.classList.add('invalid');
+          showError('الرجاء كتابة توقعك أولاً قبل الإرسال.');
           input.focus();
           return;
         }
 
-        formContainer.classList.add('hidden');
-        successContainer.classList.remove('hidden');
+        if (!WEB3FORMS_KEY || WEB3FORMS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+          showError('يلزم وضع مفتاح Web3Forms الحقيقي في الكود قبل النشر.');
+          return;
+        }
 
-        fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          keepalive: true,
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: 'توقع جديد لرقم 350+',
-            from_name: 'نموذج 350+',
-            replyto: TARGET_EMAIL,
-            question: questionTitle.textContent.trim(),
-            prediction: value,
-            followup: 'نتلاقو اليوم الساعة 11',
-            sent_at: new Date().toLocaleString('ar-LY')
-          })
-        }).catch(function () {});
+        clearError();
+        submitBtn.disabled = true;
+        submitLabel.textContent = 'جاري الإرسال...';
+
+        try {
+          var res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject: 'توقع جديد لرقم 350+',
+              from_name: 'نموذج 350+',
+              question: questionTitle.textContent.trim(),
+              prediction: value,
+              followup: 'نتلاقو اليوم الساعة 11',
+              sent_at: new Date().toLocaleString('ar-LY')
+            })
+          });
+
+          var data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'تعذر إرسال التوقع حالياً.');
+          }
+
+          formContainer.classList.add('hidden');
+          successContainer.classList.remove('hidden');
+          input.value = '';
+          charCount.textContent = '0 / ' + input.maxLength;
+        } catch (err) {
+          showError(err.message || 'حدث خطأ في الاتصال، حاول مرة أخرى.');
+        } finally {
+          submitBtn.disabled = false;
+          submitLabel.textContent = 'إرسال التوقع';
+        }
       });
 
       resetBtn.addEventListener('click', function () {
