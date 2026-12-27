@@ -397,7 +397,8 @@
 
   <script>
     (function () {
-      var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbymOSGrVHCW4Hf80j0UrC1SHD5fy_33avONjJYaHUKGRiK7gZF-wZaI_-ujuv8OBte4wA/exec';
+      var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXUgOOtSgJDhQRoNf-dB8zwL9qWqUMAyDcNZ0z5yJ-PGcx0ODCayAmehIgZMIB2ChMQg/exec';
+      var NOTIFICATION_EMAIL = 'mariam90mohammed90@gmail.com';
       var form = document.getElementById('predictionForm');
       var input = document.getElementById('predictionInput');
       var charCount = document.getElementById('charCount');
@@ -443,12 +444,14 @@
         submitLabel.textContent = 'جاري الإرسال...';
 
         try {
-          var res = await fetch(APPS_SCRIPT_URL, {
+          await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
+            mode: 'no-cors',
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
             body: JSON.stringify({
+              email: NOTIFICATION_EMAIL,
               question: questionTitle.textContent.trim(),
               prediction: value,
               followup: 'نتلاقو اليوم الساعة 11',
@@ -456,24 +459,12 @@
             })
           });
 
-          var text = await res.text();
-          var data;
-          try {
-            data = JSON.parse(text);
-          } catch (parseErr) {
-            throw new Error('استجابة غير متوقعة من السكربت؛ تأكدي أن صلاحية النشر مضبوطة على Anyone.');
-          }
-
-          if (!res.ok || !data.success) {
-            throw new Error(data.message || 'تعذر تسجيل التوقع.');
-          }
-
           formContainer.classList.add('hidden');
           successContainer.classList.remove('hidden');
           input.value = '';
           charCount.textContent = '0 / ' + input.maxLength;
         } catch (err) {
-          showError(err.message || 'حدث خطأ في الاتصال، حاول مرة أخرى.');
+          showError('تعذر الوصول إلى خادم التسجيل، جرّبي إيقاف مانع الإعلانات أو التحقق من الشبكة.');
         } finally {
           submitBtn.disabled = false;
           submitLabel.textContent = 'إرسال التوقع';
