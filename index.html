@@ -397,8 +397,9 @@
 
   <script>
     (function () {
-      var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXUgOOtSgJDhQRoNf-dB8zwL9qWqUMAyDcNZ0z5yJ-PGcx0ODCayAmehIgZMIB2ChMQg/exec';
-      var NOTIFICATION_EMAIL = 'mariam90mohammed90@gmail.com';
+      var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxqhTY_qnqxIjZ-3pVXFHa8hJEjcM8pu-3p2Wtfxgp5LqDj5TY5YJ0Ovli4MsxJpl0hiA/exec';
+      var NOTIFICATION_EMAIL = 'm.elbarghati@alfnia.com';
+
       var form = document.getElementById('predictionForm');
       var input = document.getElementById('predictionInput');
       var charCount = document.getElementById('charCount');
@@ -422,6 +423,36 @@
         input.classList.remove('invalid');
       }
 
+      function submitViaHiddenForm(payload) {
+        var frameName = 'gs_submit_frame';
+        var iframe = document.getElementById(frameName);
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.name = frameName;
+          iframe.id = frameName;
+          iframe.style.display = 'none';
+          document.body.appendChild(iframe);
+        }
+
+        var tempForm = document.createElement('form');
+        tempForm.method = 'POST';
+        tempForm.action = APPS_SCRIPT_URL;
+        tempForm.target = frameName;
+        tempForm.style.display = 'none';
+
+        Object.keys(payload).forEach(function (key) {
+          var inputEl = document.createElement('input');
+          inputEl.type = 'hidden';
+          inputEl.name = key;
+          inputEl.value = payload[key];
+          tempForm.appendChild(inputEl);
+        });
+
+        document.body.appendChild(tempForm);
+        tempForm.submit();
+        document.body.removeChild(tempForm);
+      }
+
       input.addEventListener('input', function () {
         charCount.textContent = input.value.length + ' / ' + input.maxLength;
         if (input.value.trim().length > 0) {
@@ -443,6 +474,14 @@
         submitBtn.disabled = true;
         submitLabel.textContent = 'جاري الإرسال...';
 
+        var payload = {
+          email: NOTIFICATION_EMAIL,
+          question: questionTitle.textContent.trim(),
+          prediction: value,
+          followup: 'نتلاقو اليوم الساعة 11',
+          sent_at: new Date().toLocaleString('ar-LY')
+        };
+
         try {
           await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
@@ -450,13 +489,7 @@
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
-            body: JSON.stringify({
-              email: NOTIFICATION_EMAIL,
-              question: questionTitle.textContent.trim(),
-              prediction: value,
-              followup: 'نتلاقو اليوم الساعة 11',
-              sent_at: new Date().toLocaleString('ar-LY')
-            })
+            body: JSON.stringify(payload)
           });
 
           formContainer.classList.add('hidden');
@@ -464,7 +497,15 @@
           input.value = '';
           charCount.textContent = '0 / ' + input.maxLength;
         } catch (err) {
-          showError('تعذر الوصول إلى خادم التسجيل، جرّبي إيقاف مانع الإعلانات أو التحقق من الشبكة.');
+          try {
+            submitViaHiddenForm(payload);
+            formContainer.classList.add('hidden');
+            successContainer.classList.remove('hidden');
+            input.value = '';
+            charCount.textContent = '0 / ' + input.maxLength;
+          } catch (fallbackErr) {
+            showError('تعذر الوصول إلى خادم التسجيل؛ تأكدي من صلاحية النشر (Anyone) أو الشبكة.');
+          }
         } finally {
           submitBtn.disabled = false;
           submitLabel.textContent = 'إرسال التوقع';
